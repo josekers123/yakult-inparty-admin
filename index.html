@@ -3,45 +3,96 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yakult InParty Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YAKULT INPARTY ADMIN</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:white;
+ font-family:Arial,sans-serif;
+ display:grid;place-items:center;min-height:100vh
 }
-header {
-  background: #172b49;
-  padding: 25px;
+.login{
+ width:90%;max-width:380px;padding:28px;
+ background:#1e293b;border-radius:16px;
+ text-align:center
 }
-.panel {
-  margin: 30px 15px;
-  padding: 25px;
-  background: #203653;
-  border-radius: 15px;
+input,button{
+ width:100%;padding:14px;margin:9px 0;
+ border:0;border-radius:8px
 }
-button {
-  background: #16a6a0;
-  color: white;
-  border: 0;
-  padding: 13px 25px;
-  border-radius: 8px;
-  font-size: 16px;
-}
+button{background:#16a34a;color:white;font-weight:bold}
+#dashboard{display:none}
 </style>
 </head>
 <body>
-<header>
-<h1>YAKULT INPARTY</h1>
+<div class="login" id="loginBox">
+<h2>YAKULT INPARTY</h2>
 <p>ADMIN MANAGEMENT SYSTEM</p>
-</header>
-<div class="panel">
-<h2>Welcome, Admin!</h2>
-<p>Account and Device Management</p>
-<button>Admin Login</button>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">ADMIN LOGIN</button>
+<p id="message"></p>
 </div>
+
+<div class="login" id="dashboard">
+<h2>ADMIN DASHBOARD</h2>
+<p>Welcome, Authorized Admin!</p>
+<button id="logoutBtn">LOGOUT</button>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import {
+ getAuth, signInWithEmailAndPassword,
+ signOut, onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+
+// ILAGAY DITO ANG FIREBASE CONFIG MO
+const firebaseConfig = {
+ apiKey: "PASTE_API_KEY",
+ authDomain: "PASTE_AUTH_DOMAIN",
+ projectId: "PASTE_PROJECT_ID",
+ storageBucket: "PASTE_STORAGE_BUCKET",
+ messagingSenderId: "PASTE_SENDER_ID",
+ appId: "PASTE_APP_ID"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+
+const loginBox=document.getElementById("loginBox");
+const dashboard=document.getElementById("dashboard");
+const message=document.getElementById("message");
+
+document.getElementById("loginBtn").onclick=async()=>{
+ message.textContent="Signing in...";
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("email").value,
+   document.getElementById("password").value
+  );
+ }catch(error){
+  message.textContent="Login failed. Check your details.";
+ }
+};
+
+onAuthStateChanged(auth,user=>{
+ if(user){
+  loginBox.style.display="none";
+  dashboard.style.display="block";
+ }else{
+  loginBox.style.display="block";
+  dashboard.style.display="none";
+ }
+});
+
+document.getElementById("logoutBtn").onclick=()=>{
+ signOut(auth);
+};
+</script>
 </body>
 </html>
