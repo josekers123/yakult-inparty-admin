@@ -75,8 +75,10 @@ document.getElementById("loginBtn").onclick=async()=>{
    document.getElementById("email").value,
    document.getElementById("password").value
   );
- }catch(error){
-  message.textContent="Login failed. Check your details.";
+ }}catch(error){
+  message.textContent = error.code + ": " + error.message;
+  console.error(error);
+}
  }
 };
 
